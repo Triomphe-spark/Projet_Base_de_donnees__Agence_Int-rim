@@ -1,0 +1,903 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{float}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{textcomp}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage{booktabs}
+\usepackage[most]{tcolorbox}
+\newcommand{\encadrant}{Mme Patricia Serrano Alvarado}
+
+\definecolor{bleu}{RGB}{20,55,90}
+
+% ----- Réglages de l'affichage du code SQL -------------------
+\lstset{
+  language=SQL,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  morekeywords={CASCADE,RESTRICT,VARCHAR,NUMERIC,DATE,DEFAULT,CHECK,IN,VIEW,IF,EXISTS},
+  sensitive=false,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  frame=single,
+  captionpos=b,
+  aboveskip=1em,
+  belowskip=0.5em,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+    {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1 {ç}{{\c c}}1
+    {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1 {Ç}{{\c C}}1 {œ}{{\oe}}1
+}
+
+% Message affiché par pgAdmin après une requête : \resultat{commande}{durée en ms}
+\newcommand{\resultat}[2]{%
+  \begin{flushleft}\small\textit{Résultat :} \texttt{#1} ---
+  \texttt{Query returned successfully in #2 msec.}\end{flushleft}%
+}
+
+
+% Style pour les sorties texte (messages NOTICE, erreurs)
+\lstdefinestyle{sortie}{
+  language={},
+  backgroundcolor=\color{black!5},
+  basicstyle=\ttfamily\footnotesize,
+  commentstyle=\color{black},
+  keywordstyle=\color{black},
+  stringstyle=\color{black},
+  frame=single
+}
+
+
+
+
+\begin{document}
+\begin{titlepage}
+\centering
+\begin{tikzpicture}[remember picture, overlay]
+  \node[anchor=north east, xshift=-1cm, yshift=1cm] at (current page.north east)
+    {\includegraphics[width=8cm]{logo-nantes-universite-320x320.png}};
+\end{tikzpicture}
+\vspace*{2.5cm}
+
+{\Large\bfseries RAPPORT DE PROJET\par}
+\vspace{1cm}
+
+\begin{tcolorbox}[enhanced, colback=bleu!5, colframe=bleu,
+  boxrule=1.5pt, arc=5mm, halign=center, top=10mm, bottom=8mm,
+  attach boxed title to top center={yshift=-3.5mm},
+  boxed title style={colback=bleu, colframe=bleu, arc=3mm},
+  coltitle=white, fonttitle=\large\bfseries, title={Thème}]
+{\LARGE\bfseries\scshape\color{bleu} Gestion d'une agence d'intérim\par}
+\end{tcolorbox}
+
+\vspace{1cm}
+\begin{flushleft}
+\hspace*{1.5cm}
+\textbf{\large{\underline{UE} : Bases de données 2}}\par
+\hspace*{1.5cm}
+\textbf{\large{\underline{Spécialité} : L2 Informatique}}\par
+
+\vspace{0.6cm}
+{\large\bfseries \underline{Membres du groupe \No{}~8} :\par}
+\vspace{0.5cm}
+
+{\large{KOUDOSSOU Têko Nafissa Falonne }}\\
+{\large{SOGNIKIN Kossi Triomphe}} \\
+{\large{SAID ALI AHMED Bassam}} \\
+{\large{BEN ALI Saber}}
+\end{flushleft}
+
+
+\vfill
+\begin{flushright}
+\large\textit{\underline{Sous la direction de :}}\par\medskip
+\textbf{\encadrant}
+\end{flushright}
+\vspace{0.3cm}
+\rule{\linewidth}{0.8pt}\par
+\vspace{0.1cm}
+{\large Année Académique : 2026 - 2027\par}
+\end{titlepage}
+\tableofcontents
+\newpage
+\section*{\underline{Introduction}}
+\addcontentsline{toc}{section}{Introduction}
+\setcounter{section}{1}
+\subsection{\underline{Contexte et problématique}}
+Ce travail s'inscrit dans le cadre de la conception et du développement d'une base de données relationnelles. C'est dans cette même perspective qu'on centralise notre étude sur une agence d'intérim. En effet, Une agence d’intérim manipule chaque jour une grande quantité de données tels que les coordonnées des candidats, les contrats de mission, les relevés d’heures, les informations salariales, les factures ou les données clients. Lorsqu’elles sont mal organisées, ces informations deviennent rapidement une source d’erreurs et de perte de temps.\vspace{0.6cm}
+\\Cependant comment parvenir à un système de gestion de base de données, capable de centraliser, d'organiser et de sécuriser ces informations afin de faciliter l'attribution des missions, le suivi des contrats et la facturation?\\
+Tel est le problème que nous cherchons à résoudre à travers ce projet.
+\subsection{\underline{Objectif du travail}}
+Ce projet a pour objectif de concevoir et de développer un système de gestion de base de données relationnelles d'une agence d'intérim. Nous allons étudier particulièrement le processus d'attribution des missions et de leur facturation au sein de l'agence d'intérim en cherchant à organiser les données de façon  à en assurer la bonne gestion.
+\subsection{\underline{Répartition du Travail}}
+Les principales contributions de chaque membre de l'équipe sont présentées ci-dessous :
+\begin{itemize}
+    \item SOGNIKIN Kossi Triomphe
+    \begin{itemize}
+        \item Conception des relations, des contraintes
+        \item Conception d'une partie des vues
+        \item Définition de déclencheurs
+        \item Définition de l'hiérarchie de rôles
+        \item Définition de scripts avec des cas d’utilisation par rôle à l’aide requêtes simples, à jointures, à 
+agrégation et imbriquées (avec opérateurs IN, NOT IN, EXISTS, ANY, ALL). 
+        \item Emission du rapport
+    \vspace{0.6cm}
+    \end{itemize}
+    \item KOUDOSSOU Têko Nafissa Falonne
+    \begin{itemize}
+        \item Création de l'énoncé
+        \item  Conception du modèle Entité-Association (EA) de la base de données
+        \item Conception du modèle relationnel 
+        \item Conception d'une partie des vues
+        \item Définition de Contrôle d'accès
+        \item Emission du rapport
+    \end{itemize}
+    \vspace{0.6cm}
+    \item SAID ALI AHMED Bassam
+    \begin{itemize}
+        \item Création de l'énoncé
+        \item Conception des relations, des contraintes
+         \item Participation à la conception du cas d'utilisation
+         
+    \end{itemize}
+    \vspace{0.6cm}
+    \item BEN ALI Saber
+    \begin{itemize}
+        \item Création de l’énoncé
+        \item Conception des contraintes, des relations    
+        \item Participation à la conception du cas d'utilisation
+    \end{itemize}
+\end{itemize}
+
+\section{\underline{Cahier de charges}}
+\subsection{\underline{Description du sujet de la base de données}}
+La plupart des agences d'intérim ont des sytèmes de gestion et de fonctionnement qui méritent une attention particulière de notre part.\\
+
+\vspace{0.1 cm}
+\textbf{Comment fonctionne t-elle?}\\
+\vspace{0.1 cm}
+Tout d'abord Une agence d’intérim, également appelée agence de travail temporaire ou entreprise de travail temporaire (ETT), est un intermédiaire entre les entreprises utilisatrices et les candidats.
+Son rôle principal consiste à recruter des intérimaires pour répondre aux besoins spécifiques des entreprises : remplacement d’un salarié absent, surcroît temporaire d’activité, mission saisonnière ou projet ponctuel. Ces derniers sont payés ensuite en fonction des heures qu'ils effectuent au cours d'une mission. Les fiches de paie sont produites sur la base de plusieurs misisons.\\Aucune mission n'est obligatoire mais les intérimaires doivent effectués au moins une mission pour recevoir leur paie.
+la mission est proposée à un intérimaire que si il dispose des compétences requises pour cette mission. Un intérimaire peut signer plusieurs contrats pour des missions différentes. Un contrat concerne qu'une seule mission par intérimaire.
+
+
+\subsection{\underline{Procédures, triggers et vues à mettre en place}}
+
+\subsubsection{\underline{Motivation}}
+Notre motivation derrière la définition de procédures, des triggers et de vues qu'on mettra en place s'intègre dans le cadre de la nécessité de Prévenir de manipulations non valides et de Renforcer la sécurité concernant les triggers, de  Faciliter le contrôle de la 
+confidentialité concernant les Vues et d'enregistrer des traitements qui seront utilisés plus tard dans nos requêtes.
+
+\subsubsection{\underline{Description intuitive}}
+\begin{itemize}
+    \item Pour les procédures
+    \begin{itemize}
+        \item \textbf{PROCEDURE Affiche\_Interimaire} permettra d'afficher les Noms, prénoms et numéro unique des intérimaires participants à une mission donnée à une date donnée.
+        \item \textbf{PROCEDURE Affiche\_Montant} permettra d'afficher le montant d'un intérimaire selon le mois et l'année données.
+    \end{itemize}
+\end{itemize}
+\vspace{0.5cm}
+\begin{itemize}
+    \item Pour les triggers
+    \begin{itemize}
+        \item \textbf{TRIGGER PasContrat} se déclenchera avant l'insertion d'un contrat dans la table,dès qu'un contrat a une date de début inférieure à la date de fin du contrat courant and qu'il s'agit bien du même interimaire dans les deux contrats, la fonction qui l'accompagne FUNCTION PasContrat retournera un message d'erreur.
+        \item \textbf{TRIGGER tr\_calculMontant} permettra de calculer le montant selon le nombre d'heures de chaque interimaire en appliquant le taux.
+    \end{itemize}
+\end{itemize}
+\vspace{0.5cm}
+\begin{itemize}
+    \item Pour les Vues
+    \begin{itemize}
+        \item \textbf{VIEW Nb\_Mission} va permettre de savoir le nbre de missions effectuées par chaque intérimaire.
+        \item \textbf{VIEW MesContrat} va permettre d'avoir accès aux contrats de l'intérimaire courant.
+        \item \textbf{VIEW MesFichesPaie} va permettre d'avoir accès à la fiche de paie d'un intérimaire donné.
+        \item \textbf{VIEW Les\_Interimaires} permettra d'accéder aux informations de l'intérimaire notamment son nom, son prénom et son numéro unique.
+        \item \textbf{VIEW Details\_Mission} permettra de connaître les détails d'une mission (le lieu, la durée totale éffectuée,l'intérimaire concerné).
+        \item \textbf{VIEW Mes\_Entreprises} permettra d'avoir les informations des entreprises utilisatrices dans lesquelles un intérimaire donné a pu effectuer une mission.
+    \end{itemize}
+    
+\end{itemize}
+
+\newpage
+\section{\underline{Développement du cahier de charges}}
+\subsection{\underline{Identification des propositions élémentaires constituant notre sujet}}
+On s'intérèsse aux missions affectées aux intérimaires d'une agence d'intérim.
+
+\begin{itemize}
+    \item  Un intérimaire est un employé de l'agence d'intérim, il est caractérisé par : 
+    \begin{itemize}
+        \item son nom
+        \item son prénom
+        \item sa date de naissance
+        \item ses années d'expériences 
+        \item identifié par un numéro unique
+    \end{itemize}
+    \vspace{0.5cm}
+    Un intérimaire peut signer des contrats à des dates distinctes.
+    \vspace{0.5cm}
+    \item Un contrat est caractérisée par :
+    \begin{itemize}
+        \item une date de début
+        \item une date de fin
+        \item une date de signature
+        \item identifié par l'intérimaire le signant et la mission en cours.
+    \end{itemize}
+\vspace{0.5cm}
+
+    Un contrat est lié à une et une seule mission. Mais une mission peut être rattachée à plusieurs intérimaires.
+    \vspace{0.5cm}
+    \item Une mission est caractérisée par :
+    \begin{itemize}
+        \item son intitulé
+        \item son statut
+        \item identifié par un numéro unique 
+    \end{itemize}
+    \vspace{0.5cm}
+
+    Une mission peut être effectuée dans une ou plusieurs entreprises utilisatrices à des dates distinctes.
+    \vspace{0.5cm}
+    \item Une entreprise utilisatrice est caractérisée par :
+    \begin{itemize}
+        \item son nom
+        \item son domaine
+        \item sa ville
+        \item identifié par un numéro unique 
+    \end{itemize}
+    \vspace{0.5cm}
+
+    L'entreprise utilisatrice peut toutefois exiger des compétences dont l'intérimaire doit tâcher d'avoir.
+
+    \vspace{0.5cm}
+    \item Une compétence est caractérisée par :
+    \begin{itemize}
+        \item un intitulé
+        \item identifié par un numéro unique 
+    \end{itemize}
+    \vspace{0.5cm}
+    
+    Une mission éffectuée chez un client possède un détail.
+    \vspace{0.5cm}
+
+    \item Chaque détail des missions est caractérisé par :
+    \begin{itemize}
+        \item date
+        \item durée
+        \item Lieu
+        \item Description
+        \item Conditions
+    \end{itemize}
+    \vspace{0.5cm}
+
+    La paie des missions effectuées par un intérimaire est réglée sur une période donnée.
+    \vspace{0.5cm}
+
+    \item Une fiche de paie est caractérisée par : 
+    \begin{itemize}
+        \item un taux
+        \item le montant
+        \item le mois
+        \item l'année
+        \item la date d'émision
+        \item identifié par un numéro unique
+    \end{itemize}
+    
+\end{itemize}
+
+\subsection{\underline{Contraintes}}
+\begin{itemize}
+    \item Sur l'intérimaire
+    \begin{itemize}
+        \item Son nom et son prénom doivent être composer que des caractères alphabétiques.
+        \item Ses années d'expériences doivent être compris entre 0 et 35.
+        \item il doit avoir au moins 18 ans.
+        \item Il doit avoir une date de naissance correcte.
+    \end{itemize}   
+
+    \item Sur le contrat
+    \begin{itemize}
+        \item la date de fin du contrat est égale ou postérieure à la date du début.
+        \item La signature ne peut pas être postérieure au début du contrat.
+    \end{itemize}
+    
+    \item Sur la mission
+    \begin{itemize}
+        \item Un intérimaire ne peut pas être sur deux missions à la même date 
+        \item La durée d’une mission est strictement positive.
+        \item La date de fin de mission est égale ou postérieure à la date du début.
+        \item La durée maximale d'une mission est d'un mois, soit 720 heures.
+    \end{itemize}
+
+    \item Sur la fiche de paie
+    \begin{itemize}
+        \item Le montant de la fiche de paie doit être positif ou nul (en cas de mission non effectuée).
+        \item Le Taux de la fiche de paie doit être strictement positif.
+    \end{itemize}
+   
+\end{itemize}
+\subsection{\underline{Conception du modèle Entité-Association (EA) de l'agence Intérim}}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Diagramme EA-Modèle EA.png}
+    \caption{Modèle Entité-Association (EA)}
+    \label{fig:Modèle Entité-Association (EA)}
+\end{figure}
+
+\subsection{\underline{Crétion du modèle relationnel à partir du modèle EA}}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Diagramme Relationnel (1).png}
+    \caption{Modèle Relationnel}
+    \label{fig:Modèle Relationnel}
+\end{figure}
+\newpage
+\section{\underline{Cas d’utilisation}}
+
+\begin{lstlisting}[caption={Insertion des fiches de paie.}, label={lst:peuplement-fiche-paie}]
+-- 1. Fiches de paie (Mois en texte à deux chiffres ; Montant laissé à sa valeur par défaut)
+INSERT INTO FICHE_PAIE (NumFiche, NumInterimaire, Taux, Mois, Annee) VALUES
+('FP001', 'INT001', 12.50, '09', 2026),
+('FP002', 'INT002', 15.00, '09', 2026),
+('FP003', 'INT003', 12.31, '11', 2026),
+('FP004', 'INT005', 12.31, '11', 2026);
+\end{lstlisting}
+\resultat{INSERT 0 4}{67}
+
+\begin{lstlisting}[caption={Insertion des missions couvertes par chaque fiche de paie.}, label={lst:peuplement-mission-fiche-paie}]
+-- 2. Missions couvertes par chaque fiche
+INSERT INTO MISSION_FICHE_PAIE (NumFiche, NumMission) VALUES
+('FP001', 'MIS001'),
+('FP002', 'MIS002'),
+('FP003', 'MIS003'),
+('FP004', 'MIS003');
+\end{lstlisting}
+\resultat{INSERT 0 4}{70}
+
+Pour une insertion des fiches de paie, le systèmes calcul automatiquement le montant de chaque intérimaire par mois et crée la date d'émission (Qui est la fin du mois).
+
+% ------------------------------------------------------------
+
+\subsubsection*{Vérification du calcul automatique des fiches de paie - Utilisation de Triggers}
+
+
+% Texte : à rédiger (quel déclencheur calcule le montant et la date d'émission,
+% à quel moment il s'active, comment vérifier un montant à la main).
+
+\begin{lstlisting}[caption={Consultation des fiches de paie.}, label={lst:verification-fiches}]
+-- Fiche de paie des intérimaires ayant effectué des missions
+-- avec calcul du montant et création de la date d'émission par trigger
+SELECT * FROM FICHE_PAIE;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllrrlr@{}}
+\toprule
+\texttt{numfiche} & \texttt{numinterimaire} & \texttt{taux} & \texttt{montant} & \texttt{mois} & \texttt{annee} & \texttt{dateemission} \\
+\midrule
+FP001 & INT001 & 12.50 & 1750.00 & 09 & 2026 & 2026-09-30 \\
+FP002 & INT002 & 15.00 & 1800.00 & 09 & 2026 & 2026-09-30 \\
+FP003 & INT003 & 12.31 & 2462.00 & 11 & 2026 & 2026-11-30 \\
+FP004 & INT005 & 12.31 & 2462.00 & 11 & 2026 & 2026-11-30 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 4 lignes.}
+\label{tab:verification-fiches}
+\end{table}
+
+% Texte de conclusion de la sous-section : à rédiger.
+Pour faire le calcul du montant, le triggers fait la somme des produits du Taux par la durrée (en heure) de chaque mission éffectué par chaque intérimaire dans le mois.\\
+$$
+Montant = \sum (Taux \times Durree)
+$$
+
+% ============================================================
+% ============================================================
+\subsection{Suivi de l'intérimaire INT006, de la signature du contrat au paiement}
+
+% Texte d'introduction : à rédiger (profil de l'intérimaire, mission visée, déroulé en étapes,
+% rôle de chaque utilisateur si vous testez avec SET ROLE).
+
+\subsubsection{Étape 1 : vérification de l'intérimaire}
+
+\begin{lstlisting}[caption={Consultation de l'intérimaire \texttt{INT006}.}, label={lst:int006-verification}]
+-- Cas d'utilisation
+-- I- Suivi de l'intérimaire INT006 à partir de la signature du contrat
+-- 1- Vérifions si l'intérimaire existe
+SELECT * FROM INTERIMAIRE WHERE NumInterimaire = 'INT006';
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllllr@{}}
+\toprule
+\texttt{numinterimaire} & \texttt{nom} & \texttt{prenom} & \texttt{datenaissance} & \texttt{telephone} & \texttt{anneesexp} \\
+\midrule
+INT006 & Garcia & Lucas & 2002-09-09 & +33123456784 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 1 ligne.}
+\label{tab:int006-verification}
+\end{table}
+
+\subsubsection{Étape 2 : compétence de l'intérimaire}
+
+\begin{lstlisting}[caption={Enregistrement de la compétence de \texttt{INT006}.}, label={lst:int006-competence}]
+-- 2- Les compétences de l'intérimaire INT006
+INSERT INTO COMPETENCES_INTERIMAIRE (NumInterimaire, NumCompetences, Niveau) VALUES
+('INT006', 'COM006', 'Débutant');
+\end{lstlisting}
+% À COMPLÉTER : le message affiché n'apparaissait pas sur la capture d'écran.
+% Exécutez la requête et ajoutez la ligne suivante avec la durée réelle :
+% \resultat{INSERT 0 1}{XX}
+
+\subsubsection{Étape 3 : signature du contrat}
+
+\begin{lstlisting}[caption={Signature d'un contrat pour la mission \texttt{MIS006}.}, label={lst:int006-contrat}]
+-- 3- Signature d'un contrat pour la mission MIS006 : Développeur web junior
+INSERT INTO CONTRAT (NumMission, NumInterimaire, DateDebut, DateFin, DateSignature) VALUES
+('MIS006', 'INT006', '2026-12-15', '2026-12-30', '2026-12-01');
+\end{lstlisting}
+\resultat{INSERT 0 1}{75}
+
+\subsubsection{Étape 4 : détails de la mission}
+
+\begin{lstlisting}[caption={Détails de la mission \texttt{MIS006} pour l'intérimaire.}, label={lst:int006-details}]
+-- 4- Mission effectuée, les détails de la mission pour l'intérimaire
+INSERT INTO DETAILS (NumMission, NumEntreprise, DateDebutMission, Duree, Lieu, Descriptions, Conditions) VALUES
+('MIS006', 'ENT004', '2026-12-15', 90, 'Rennes', 'Développeur web junior chez TehcOuest',
+'Travail en journée');
+\end{lstlisting}
+\resultat{INSERT 0 1}{68}
+
+\subsubsection{Étape 5 : fiche de paie de fin de mois}
+
+% Texte : à rédiger (ce que l'on insère, ce que le déclencheur doit calculer).
+
+\begin{lstlisting}[caption={Création de la fiche de paie \texttt{FP005} de décembre 2026.}, label={lst:int006-fiche}]
+-- 5- Fin du mois de décembre 2026 : Création de la fiche de paie
+-- avec calcul du montant à l'insertion par un trigger
+INSERT INTO FICHE_PAIE (NumFiche, NumInterimaire, Taux, Mois, Annee) VALUES
+('FP005', 'INT006', 12.31, '12', 2026);
+\end{lstlisting}
+\resultat{INSERT 0 1}{109}
+
+\subsubsection{Étape 6 : rattachement de la mission à la fiche}
+
+\begin{lstlisting}[caption={Mission couverte par la fiche de paie \texttt{FP005}.}, label={lst:int006-mission-fiche}]
+-- 6- Mission couverte par la fiche de paie
+INSERT INTO MISSION_FICHE_PAIE (NumFiche, NumMission) VALUES
+('FP005', 'MIS006');
+\end{lstlisting}
+\resultat{INSERT 0 1}{70}
+
+\subsubsection{Étape 7 : consultation de la fiche de paie}
+
+% Texte : à rédiger (montant obtenu, vérification : durée multipliée par le taux,
+% date d'émission obtenue).
+
+\begin{lstlisting}[caption={Fiche de paie de l'intérimaire \texttt{INT006}.}, label={lst:int006-resultat}]
+-- 7- Fiche de paie de l'intérimaire avec montant et date d'émission
+SELECT * FROM FICHE_PAIE WHERE NumInterimaire = 'INT006';
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllrrlr@{}}
+\toprule
+\texttt{numfiche} & \texttt{numinterimaire} & \texttt{taux} & \texttt{montant} & \texttt{mois} & \texttt{annee} & \texttt{dateemission} \\
+\midrule
+FP005 & INT006 & 12.31 & 1107.90 & 12 & 2026 & 2026-12-31 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 1 ligne.}
+\label{tab:int006-resultat}
+\end{table}
+
+% Texte de conclusion du scénario : à rédiger (ce que le scénario démontre :
+% déclencheurs, contraintes, droits des rôles).
+
+% ============================================================
+\subsection{Mise en évidence des procédures, des déclencheurs et des vues}
+
+% Texte d'introduction : à rédiger (ce que chaque objet apporte, rôle utilisé pour les tests).
+
+% ------------------------------------------------------------
+\subsubsection{Procédure \texttt{Affiche\_Montant}}
+
+% Texte : à rédiger (rôle de la procédure, signification des paramètres : mois et année).
+% Pour présenter le code de la procédure elle-même, ajoutez-le ici dans un lstlisting.
+
+\begin{lstlisting}[caption={Appel de la procédure \texttt{Affiche\_Montant} pour décembre 2026.}, label={lst:affiche-montant}]
+CALL Affiche_Montant('12', 2026);
+\end{lstlisting}
+
+\begin{lstlisting}[style=sortie]
+NOTICE:  Intérimaire : INT006, Montant : 1107.90
+NOTICE:  Intérimaire : INT006, Montant : 1107.90
+CALL
+
+Query returned successfully in 176 msec.
+\end{lstlisting}
+
+% ------------------------------------------------------------
+\subsubsection{Procédure \texttt{Affiche\_Interimaire}}
+
+% Texte : à rédiger (rôle de la procédure, paramètres : mission et date de début).
+
+\begin{lstlisting}[caption={Appel de la procédure \texttt{Affiche\_Interimaire} pour la mission \texttt{MIS003}.}, label={lst:affiche-interimaire}]
+CALL Affiche_Interimaire('MIS003', '2026-11-02');
+\end{lstlisting}
+
+\begin{lstlisting}[style=sortie]
+NOTICE:  Intérimaire : INT003, Nom : Bernard, Prénom : Sofia
+NOTICE:  Intérimaire : INT005, Nom : Moreau, Prénom : Chloé
+CALL
+
+Query returned successfully in 147 msec.
+\end{lstlisting}
+
+% ------------------------------------------------------------
+\subsubsection{Déclencheur refusant un contrat pour un intérimaire déjà sous contrat}
+
+% Texte : à rédiger (règle métier protégée, événement qui déclenche, comportement attendu).
+
+\begin{lstlisting}[caption={Tentative de signature d'un contrat pour \texttt{INT001}, déjà sous contrat.}, label={lst:trigger-contrat}]
+-- Cas d'utilisation mettant en évidence le trigger refusant la signature d'un contrat
+-- pour un intérimaire ayant déjà un contrat en cours
+
+-- On va utiliser l'intérimaire INT001 qui a déjà un contrat qui a débuté le 1 septembre 2026 (2026-09-01),
+-- et qui prend fin le 30 septembre 2026 (2026-09-30)
+
+INSERT INTO CONTRAT (NumMission, NumInterimaire, DateDebut, DateFin, DateSignature) VALUES
+('MIS003', 'INT001', '2026-09-01', '2026-09-30', '2026-08-25');
+\end{lstlisting}
+
+\begin{lstlisting}[style=sortie]
+ERROR:  Impossible de signer un nouveau contrat sans avoir fini le précédent
+CONTEXT:  fonction PL/pgSQL pascontrat(), ligne 8 à RAISE
+
+ERREUR:  Impossible de signer un nouveau contrat sans avoir fini le précédent
+SQL state: P0001
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Vérification : le contrat n'a pas été enregistré.}, label={lst:trigger-verification}]
+-- Vérifions si le contrat a bien été refusé
+SELECT * FROM CONTRAT WHERE NumInterimaire = 'INT001';
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\texttt{nummission} & \texttt{numinterimaire} & \texttt{datedebut} & \texttt{datefin} & \texttt{datesignature} \\
+\midrule
+MIS001 & INT001 & 2026-09-01 & 2026-09-30 & 2026-08-25 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 1 ligne, le contrat initial de \texttt{INT001}.}
+\label{tab:trigger-verification}
+\end{table}
+
+% ------------------------------------------------------------
+\subsubsection{Vue \texttt{Nb\_Mission}}
+
+% Texte : à rédiger (intérêt de la vue, ce qu'elle calcule, rôles autorisés à l'utiliser).
+% Pour présenter la définition de la vue, ajoutez son CREATE VIEW dans un lstlisting.
+
+\begin{lstlisting}[caption={Consultation de la vue \texttt{Nb\_Mission}.}, label={lst:vue-nb-mission}]
+-- Cas d'utilisation de la vue Nb_Mission : affiche pour chaque intérimaire, le nombre de missions effectuées
+SELECT * FROM Nb_Mission;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+\texttt{numinterimaire} & \texttt{nbre\_mission} \\
+\midrule
+INT001 & 1 \\
+INT002 & 2 \\
+INT005 & 1 \\
+INT004 & 2 \\
+INT003 & 1 \\
+INT006 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 6 lignes.}
+\label{tab:vue-nb-mission}
+\end{table}
+
+% ============================================================
+\subsection{Cas d'utilisation par rôle}
+ Les rôles sont des entités déterminant une activité dans une entreprise et dans notre cas il s'agit de l'agence d'intérim (Intérimaire, compatble, directeur, responsable RH). Notre motivation s'intègre dans le cadre de créer un modèle dont les décisions d’accès dépendent du rôle auquel l'utilisateur est attaché.
+ Mais ce cas d'utilisation a été fait qu'avec deux rôles notamment Interimaire et Directeur.\\
+Cependant, L'ensemble des rôles qui ont été crées au cours notre travail sont :\\
+\begin{enumerate}
+    \item le rôle Interimaire est attribué aux intérimaires de l'agence et ce rôle se limite à la consultation de la fiche de paie, des contrats, des missions, des entreprises utilisatrices dans lesquelles il a éffectué des missions et des détails des missions propres à l'intérimaire.
+    \vspace{0.5cm}
+    \item le rôle Responsable RH est attribué au responsable des ressources humaines et est limité à la modification, la consultation tout comme à la suppression des informations dont il dispose comme les contrats, les entreprises utilisatrices, les détails. Il est chargé de recruter les employés.
+    \vspace{0.5cm}
+    \item le rôle Comptable est attribué au comptable de l'agence d'intérim qui se charge de créer , de consulter les fiches de paie, et de modifier le taux applicable sur le calcul du montant à payer aux intérimaires.
+    \vspace{0.5cm}
+    \item le rôle Directeur est attribué au directeur de l'agence d'intérim et est limité rien qu'à la consultation de toutes les informations de son agence tels que celles de intérimaires, de leurs contrats. il assure le bon déroulement de tous les mouvements au sein de l'agence.
+    
+\end{enumerate}
+
+% Texte d'introduction : à rédiger (rôles testés, droits de chacun, usage de SET ROLE).
+
+% ------------------------------------------------------------
+\subsubsection{Rôle \texttt{Interimaire}}
+
+L'intérimaire a le droit de voir les noms et prénoms des intérimaires, de voir les entreprises utilisatrices, de consulter seulement ses propres contrats et fiches de paie, de voir les missions ainsi que les détails de ces missions.\\
+% Texte : à rédiger (ce que l'intérimaire peut consulter, et ce qui lui est refusé).
+
+\begin{lstlisting}[caption={Rôle \texttt{Interimaire} : consultation des informations des intérimaires.}, label={lst:role-interimaire-infos}]
+SET ROLE Interimaire;
+-- Les informations des intérimaires (requête simple)
+SELECT *
+FROM Les_Interimaires;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+\texttt{numinterimaire} & \texttt{nom} & \texttt{prenom} \\
+\midrule
+INT001 & Martin & Léa \\
+INT002 & Dupont & Karim \\
+INT003 & Bernard & Sofia \\
+INT004 & Petit & Yanis \\
+INT005 & Moreau & Chloé \\
+INT006 & Garcia & Lucas \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 6 lignes.}
+\label{tab:role-interimaire-infos}
+\end{table}
+
+\begin{lstlisting}[caption={Rôle \texttt{Interimaire (INT002)} : détails de ses missions à Nantes.}, label={lst:role-interimaire-details}]
+-- Les détails des missions ayant eu lieu à Nantes de l'intérimaire (jointure au niveau de la vue Details_Mission)
+SELECT *
+FROM Details_Mission
+WHERE Lieu = 'Nantes' AND NumInterimaire = 'INT002';
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}llr@{}}
+\toprule
+\texttt{lieu} & \texttt{numinterimaire} & \texttt{total\_duree} \\
+\midrule
+Nantes & INT002 & 100.00 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 1 ligne.}
+\label{tab:role-interimaire-details}
+\end{table}
+
+\begin{lstlisting}[caption={Rôle \texttt{Interimaire (INT002)} : nombre de contrats signés.}, label={lst:role-interimaire-nb}]
+-- Le nombre de contrats signés par l'intérimaire (agrégation au niveau de la vue Nb_Mission)
+SELECT *
+FROM Nb_Mission
+WHERE NumInterimaire = 'INT002';
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+\toprule
+\texttt{numinterimaire} & \texttt{nbre\_mission} \\
+\midrule
+INT002 & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 1 ligne.}
+\label{tab:role-interimaire-nb}
+\end{table}
+
+\begin{lstlisting}[caption={Rôle \texttt{Interimaire} : entreprises utilisatrices.}, label={lst:role-interimaire-entreprises}]
+-- L'intérimaire consulte les entreprises utilisatrices dans lesquelles des mission ont été éffectué (requêtes imbriquées avec IN, EXISTS au niveau de la vue Mes_Entreprises)
+SELECT *
+FROM Mes_Entreprises;
+\end{lstlisting}
+
+% Résultat obtenu dans l'état initial de la base (avant le suivi de INT006).
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\texttt{numentreprise} & \texttt{nom} & \texttt{ville} & \texttt{domaine} & \texttt{numinterimaire} \\
+\midrule
+ENT001 & Atlantic Logistique & Nantes & Transport et logistique & INT001 \\
+ENT002 & BatiLoire & Saint-Nazaire & BTP & INT002 \\
+ENT001 & Atlantic Logistique & Nantes & Transport et logistique & INT003 \\
+ENT003 & Agro Vendée & La Roche-sur-Yon & Agroalimentaire & INT003 \\
+ENT001 & Atlantic Logistique & Nantes & Transport et logistique & INT005 \\
+ENT003 & Agro Vendée & La Roche-sur-Yon & Agroalimentaire & INT005 \\
+ENT004 & TechOuest & Rennes & Informatique & INT004 \\
+ENT001 & Atlantic Logistique & Nantes & Transport et logistique & INT002 \\
+ENT004 & TechOuest & Rennes & Informatique & INT004 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 9 lignes.}
+\label{tab:role-interimaire-entreprises}
+\end{table}
+
+\begin{lstlisting}[caption={Rôle \texttt{Interimaire} : entreprises de \texttt{INT003}.}, label={lst:role-interimaire-entreprises-int003}]
+-- L'intérimaire (INT003) consulte les entreprises utilisatrices dans lesquelles il a éfectué des missions
+SELECT *
+FROM Mes_Entreprises
+WHERE NumInterimaire = 'INT003';
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\texttt{numentreprise} & \texttt{nom} & \texttt{ville} & \texttt{domaine} & \texttt{numinterimaire} \\
+\midrule
+ENT003 & Agro Vendée & La Roche-sur-Yon & Agroalimentaire & INT003 \\
+ENT001 & Atlantic Logistique & Nantes & Transport et logistique & INT003 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 2 lignes.}
+\label{tab:role-interimaire-entreprises-int003}
+\end{table}
+
+% ------------------------------------------------------------
+\subsubsection{Rôle \texttt{Directeur}}
+Le Directeur peut lire toutes les tables et informations mais n'a pas le droit de modifier ou de supprimer quoi que ce soit (C'est reservé au RH et au comptable). Il peut aussi afficher le montant payé à tous les intérimaires via une procédure spécifique (Afficher\_Montant). Ce qui n'est pas le cas de l'intérimaire.
+
+% Texte : à rédiger (ce que le directeur peut consulter, différence avec l'intérimaire).
+
+\begin{lstlisting}[caption={Rôle \texttt{Directeur} : consultation des intérimaires.}, label={lst:role-directeur-interimaires}]
+SET ROLE Directeur;
+
+-- Le directeur consulte les informations des intérimaires (requête simple)
+SELECT NumInterimaire, Nom
+FROM Les_Interimaires;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\texttt{numinterimaire} & \texttt{nom} \\
+\midrule
+INT001 & Martin \\
+INT004 & Petit \\
+INT002 & Dupont \\
+INT003 & Bernard \\
+INT005 & Moreau \\
+INT006 & Garcia \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 6 lignes.}
+\label{tab:role-directeur-interimaires}
+\end{table}
+
+\begin{lstlisting}[caption={Rôle \texttt{Directeur} : fiches de paie de deux mois (\texttt{UNION}).}, label={lst:role-directeur-union}]
+-- Le directeur consulte les fiches de paie du mois de septembre (09) et d'octobre  (10) de l'intérimaire INT001 s'il y en a (UNION)
+SELECT *
+FROM FICHE_PAIE
+WHERE Mois = '09' AND NumInterimaire = 'INT001'
+UNION
+SELECT *
+FROM FICHE_PAIE
+WHERE Mois = '10' AND NumInterimaire = 'INT001'
+ORDER BY NumInterimaire, Mois;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrrlrr@{}}
+\toprule
+\texttt{numfiche} & \texttt{numinterimaire} & \texttt{taux} & \texttt{montant} & \texttt{mois} & \texttt{annee} & \texttt{dateemission} \\
+\midrule
+FP001 & INT001 & 12.50 & 1750.00 & 09 & 2026 & 2026-09-30 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 1 ligne.}
+\label{tab:role-directeur-union}
+\end{table}
+
+\begin{lstlisting}[caption={Rôle \texttt{Directeur} : nombre de contrats signés par mois.}, label={lst:role-directeur-contrats}]
+-- Le directeur voit le nombre de contrats signés par l'intérimaire INT002 par mois (GROUP BY)
+SELECT C.NumInterimaire, EXTRACT(MONTH FROM DateSignature) AS Mois, COUNT(*) AS Nb_Contrat
+FROM CONTRAT C
+WHERE C.NumInterimaire = 'INT002'
+GROUP BY C.NumInterimaire, Mois;
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\texttt{numinterimaire} & \texttt{mois} & \texttt{nb\_contrat} \\
+\midrule
+INT002 & 9 & 1 \\
+INT002 & 12 & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Résultat de la requête : 2 lignes.}
+\label{tab:role-directeur-contrats}
+\end{table}
+
+% Texte de conclusion de la section : à rédiger.
+
+% Texte de conclusion du scénario : à rédiger (ce que le scénario démontre :
+% déclencheurs, contraintes, droits des rôles).
+\newpage
+\section*{\underline{Conclusion}}
+En résumé, les bases de données sont valables pour les agences d'intérim et même utiles dans le sens où à l'ère du numérique, on a des données à enregistrer, à manipuler et à traiter notamment les données sur les intérimaires, sur leurs contrats , sur les entreprises dans lesquelles ils iront faire des missions, tout cela a une raison d'être. \\
+Cependant tout au long de ce projet, on a eu à faire face à des défis qu'on a su relever notamment avec les déclencheurs, les triggers, les vues et les contrôles d'accès.\\
+A travers ces défis, on a parcouru tous les concepts vus en cours, et pour cela, on est maintenant capable de fonctionner avec les bases de données. Ce projet a effectivement fait l'objet d'apprentissages, de retours en arrière, de questionnements, d'une réalité existante discutéé collectivement pour en venir à une base de données répondant aux critères souhaités et répondant effectivement aux besoins d'une agence d'intérim donnée.
+
+\addcontentsline{toc}{section}{Conclusion}
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{triggers}
+Mme Patricia Serrano Alvarado,
+\emph{Triggers et vues},
+support de cours, Université de Nantes, LS2N.
+
+\bibitem{controle_acces}
+Mme Patricia Serrano Alvarado,
+\emph{Contrôle d'accès : DAC, RBAC et PostgreSQL},
+support de cours, Université de Nantes, LS2N.
+
+\bibitem{chaines}
+Mme Patricia Serrano Alvarado,
+\emph{Fonctions pour obtenir de l'information sur les chaînes de caractères},
+support de cours, Université de Nantes, LS2N.
+
+\bibitem{sql}
+Mme Patricia Serrano Alvarado,
+\emph{SQL avancé},
+support de cours, Université de Nantes, LS2N.
+
+\bibitem{plpgsql}
+Mme Patricia Serrano Alvarado,
+\emph{Introduction à PL/pgSQL (PostgreSQL)},
+support de cours, Université de Nantes, LS2N.
+
+\bibitem{IA}
+\emph{Claude},
+Cet IA a été utilisé pour :
+ \begin{itemize}
+     \item des débogages après des essais autonomes,
+     \item la recherche des idées de sujets de base de données,
+     \item l'explication des erreurs rencontrées tout au long
+ \end{itemize}   
+
+\end{thebibliography}
+
+
+
+\end{document}
